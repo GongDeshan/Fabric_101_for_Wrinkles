@@ -23,13 +23,15 @@ This repository accompanies:
 > Deshan Gong, Ningtao Mao, Xiaoyuan Yang, Xinyu Lu, He Wang, Taku Komura  
 > SIGGRAPH Asia 2026 · [Paper](https://arxiv.org/abs/2609.13707)
 
-Fabric-101 provides fabric measurements and microscopy images for studying
+Fabric-101 provides fabric measurements, microscopy images, and texture photographs for studying
 material behavior. Our simulation model combines internal friction and plasticity
 to fit measured loading–unloading behavior and reproduce persistent wrinkles.
 
-The repository includes raw measurements, microscopy images, data-processing
-scripts, the simulation backend in `libuipc-diff/`, and parameter-training tools
-in `training/`.
+This repository includes data-processing scripts, processed example curves,
+the simulation backend in `libuipc-diff/`, and parameter-training tools in
+`training/`. Raw measurements and microscopy photographs are hosted on Hugging Face.
+
+Download the raw measurements, processed example curves, and microscopy photographs from [Hugging Face](https://huggingface.co/datasets/DeshanGong/Fabric_101).
 
 [Browse fabrics](FABRICS.md) · [Download catalog CSV](fabric_catalog.csv)
 
@@ -75,46 +77,25 @@ For more information about the instrument, please [**contact Roaches**](https://
 
 ```text
 Fabric_101_for_Wrinkles/
-├── data/                 # Raw measurement files and test settings
-│   └── Cotton/
-│       └── 001/          # Test/session index
-│           ├── head.dat
-│           ├── warp/
-│           │   ├── s1/   # Specimen index
-│           │   │   ├── tarevalues.csv
-│           │   │   ├── compression/compression.dat
-│           │   │   ├── friction/friction.dat
-│           │   │   └── twist/twist.dat
-│           │   ├── s2/
-│           │   └── s3/
-│           └── weft/
-├── photos/               # Microscopy images by material
-│   ├── Cotton/
-│   ├── Linen/
-│   ├── Wool/
-│   ├── PET/
-│   └── Silk/
-├── libuipc-diff/          # Simulation backend source and Python bindings
-├── scripts/
-│   ├── compress_twist.py # Compression and twist processing
-│   ├── friction.py       # Stretch loading-curve processing
-│   ├── paper_simulations/ # Paper examples
-│   └── cloth_simulations/ # Cloth examples
-├── training/             # Interactive and batch parameter fitting
-│   ├── stretch/
-│   ├── shear/
-│   └── bending/
-│       ├── isotropic/
-│       └── orthotropic/
-├── processed_data/       # Processed example curves (NumPy)
-├── plots/                # Saved plots
-├── assets/               # README illustrations
-├── FABRICS.md            # Category-sorted fabric information
-└── fabric_catalog.csv    # Fabric properties (CSV)
+|-- libuipc-diff/          # Simulation backend source and Python bindings
+|-- scripts/              # Data processing and simulation examples
+|-- training/             # Interactive and batch parameter fitting
+|-- processed_data/       # Processed example curves (NumPy)
+|-- plots/                # Saved plots
+|-- assets/               # README illustrations and previews
+|-- FABRICS.md            # Fabric catalog
+`-- fabric_catalog.csv    # Fabric properties (CSV)
 ```
 
-Keep the raw directory structure intact: the scripts
-construct paths from material, session, direction, and specimen names.
+### Download the data
+
+Download [`data/`](https://huggingface.co/datasets/DeshanGong/Fabric_101/tree/main/data)
+and, if needed, [`photos/`](https://huggingface.co/datasets/DeshanGong/Fabric_101/tree/main/photos)
+from Hugging Face. Place these folders in the repository root, next to `scripts/`.
+Keep their internal directory structure intact so the processing scripts can find
+the measurements. The small `processed_data/` examples remain included here.
+
+The paths below refer to the downloaded folders.
 
 The five principal example materials used in our paper are:
 
@@ -142,19 +123,25 @@ grouped by category and sorted by fabric ID.
 
 ## Microscopy photographs
 
-`photos/` contains microscope photographs taken at two magnification settings,
+The [`photos/` collection on Hugging Face](https://huggingface.co/datasets/DeshanGong/Fabric_101/tree/main/photos) contains microscope photographs taken at two magnification settings,
 identified by the image filenames `1` and `5`. Fabric photographs can be compared
 with the UK two-pound coin and ruler images below, taken at the corresponding
 settings, to judge the scale of the visible fabric structure.
 
 | UK two-pound coin - setting 1 | UK two-pound coin - setting 5 | Ruler - setting 1 | Ruler - setting 5 |
 | :---: | :---: | :---: | :---: |
-| <img src="photos/Two_Pounds/1.png" width="180" alt="UK two-pound coin - setting 1"/> | <img src="photos/Two_Pounds/5.png" width="180" alt="UK two-pound coin - setting 5"/> | <img src="photos/Ruler/1.png" width="180" alt="Ruler - setting 1"/> | <img src="photos/Ruler/5.png" width="180" alt="Ruler - setting 5"/> |
+| <img src="assets/microscopy_references/Two_Pounds_1.jpg" width="180" alt="UK two-pound coin - setting 1"/> | <img src="assets/microscopy_references/Two_Pounds_5.jpg" width="180" alt="UK two-pound coin - setting 5"/> | <img src="assets/microscopy_references/Ruler_1.jpg" width="180" alt="Ruler - setting 1"/> | <img src="assets/microscopy_references/Ruler_5.jpg" width="180" alt="Ruler - setting 5"/> |
 
 **Yarns Direction in Fabric Photos:**
 
 - **Vertical: warp\wale\machine direction.**
 - **Horizontal: weft\course\cross-machine direction.**
+
+## Texture photographs
+
+[`texture_images/`](texture_images) contains fabric photographs for creating rendering textures. Color-calibrated PNG images are provided in [`calibirated/`](texture_images/calibirated), and the original DNG photographs are in [`raw/`](texture_images/raw). The PNG images can be used as base-color textures in Blender or other renderers.
+
+Only a subset of the texture photographs is currently released. The full collection will be made available in a future update.
 
 ## Raw measurement files
 
@@ -333,10 +320,26 @@ python scripts/cloth_simulations/cusick_drape/cusick_drape.py
 
 In Polyscope, click **Run & Stop** to start. The scene exports OBJ frames to `scripts/cloth_simulations/cusick_drape/runs/drape_01/meshes/`.
 
+The Cusick drape data from Drape 1 to Drape 10 are available in my previous [work](https://github.com/realcrane/Bayesian-Differentiable-Physics-for-Cloth-Digitalization). The Fabric 1-10 in the data folder of that repository include the Cusick drape testing results, including drape silhouettes and mesh, of fabrics Drape 1-10 in this dataset. The Drape 11-12 were missed and we will test them in future.
+
+## New fabrics to be tested
+
+Three batik fabrics from Malayia.
+
+|Batik One|Batik Two|Batik Three|
+|:---:|:---:|:---:|
+| <img src="assets/new_fabrics_to_test/batik_1.jpg" width="225" alt="Batic Fabric One"/> | <img src="assets/new_fabrics_to_test/batik_2.jpg" width="225" alt="Batic Fabric Two"/> | <img src="assets/new_fabrics_to_test/batik_3.jpg" width="225" alt="Batic Fabric Three"/> |
+
+Tie-dyed fabrics from Dali, China.
+
+|Tie-dyed Fabric One|Tie-dyed Fabric Two|
+|:---:|:---:|
+| <img src="assets/new_fabrics_to_test/tie_dyed_1.jpg" width="225" alt="Tie-dyed Fabric One"/> | <img src="assets/new_fabrics_to_test/tie_dyed_2.jpg" width="225" alt="Tie-dyed Fabric Two"/> 
+
 ## License
 
 Original project software contributions are licensed under **AGPL-3.0-only**
-([LICENSE](LICENSE)). Project-provided research data, microscopy photographs,
+([LICENSE](LICENSE)). Project-provided research data, microscopy and texture photographs,
 processed curves, and the fabric catalog are licensed under **CC BY-NC 4.0**
 ([LICENSE-DATA](LICENSE-DATA)): noncommercial use with attribution.
 
